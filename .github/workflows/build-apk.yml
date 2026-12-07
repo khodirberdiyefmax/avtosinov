@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK / AAB
 
 on:
   push:
@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,28 +26,41 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Android SDK info
-        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls $ANDROID_HOME/platforms || true
-
       - name: Install and sync
         run: |
           npm ci
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Build test APK (debug)
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Avtosinov.apk
 
-      - name: Rename
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Avtosinov.apk
+      - name: Build signed AAB for Google Play
+        if: ${{ env.HAS_KEY == 'true' }}
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/upload.keystore
+          export KEYSTORE_FILE=$RUNNER_TEMP/upload.keystore
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../Avtosinov-GooglePlay.aab
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Avtosinov (sinov versiyasi) ${{ github.run_number }}
-          body: Telefonga o'rnatish uchun Avtosinov.apk faylini yuklab oling.
-          files: Avtosinov.apk
+          name: Avtosinov ${{ github.run_number }}
+          body: |
+            Avtosinov.apk — telefonga o'rnatib sinash uchun.
+            Avtosinov-GooglePlay.aab — Google Play Console'ga yuklash uchun (imzo kaliti qo'shilgandan keyin paydo bo'ladi).
+          files: |
+            Avtosinov.apk
+            Avtosinov-GooglePlay.aab
+          fail_on_unmatched_files: false
           make_latest: true
