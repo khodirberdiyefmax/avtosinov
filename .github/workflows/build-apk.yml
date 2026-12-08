@@ -48,8 +48,15 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         working-directory: android
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/upload.keystore
+          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d ' \r\n\t' | base64 -d > $RUNNER_TEMP/upload.keystore
           export KEYSTORE_FILE=$RUNNER_TEMP/upload.keystore
+          # tolerate stray spaces / newlines / a copied "Parol:" label around the passwords
+          clean() { printf '%s' "$1" | tr -d '\r\n' | sed -E 's/^[[:space:]]*([Pp]arol|[Pp]assword)[[:space:]]*:?[[:space:]]*//; s/^[[:space:]]+//; s/[[:space:]]+$//'; }
+          export KEYSTORE_PASSWORD="$(clean "$KEYSTORE_PASSWORD")"
+          export KEY_PASSWORD="$(clean "$KEY_PASSWORD")"
+          export KEY_ALIAS="$(clean "$KEY_ALIAS")"
+          echo "Check: keystore bytes=$(stat -c%s $KEYSTORE_FILE) (expected 4334), sha256 starts $(sha256sum $KEYSTORE_FILE | cut -c1-16)"
+          echo "Check: password lengths store=${#KEYSTORE_PASSWORD} key=${#KEY_PASSWORD} (expected 24), alias length=${#KEY_ALIAS} (expected 9)"
           ./gradlew bundleRelease --no-daemon
           cp app/build/outputs/bundle/release/app-release.aab ../Avtosinov-GooglePlay.aab
 
