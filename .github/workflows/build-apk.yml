@@ -53,7 +53,8 @@ jobs:
           # tolerate stray spaces / newlines / a copied "Parol:" label around the passwords
           clean() { printf '%s' "$1" | tr -d '\r\n' | sed -E 's/^[[:space:]]*([Pp]arol|[Pp]assword)[[:space:]]*:?[[:space:]]*//; s/^[[:space:]]+//; s/[[:space:]]+$//'; }
           export KEYSTORE_PASSWORD="$(clean "$KEYSTORE_PASSWORD")"
-          export KEY_PASSWORD="$(clean "$KEY_PASSWORD")"
+          # our key was created with the same password as the keystore
+          export KEY_PASSWORD="$KEYSTORE_PASSWORD"
           export KEY_ALIAS="$(clean "$KEY_ALIAS")"
           echo "Check: keystore bytes=$(stat -c%s $KEYSTORE_FILE) (expected 4334), sha256 starts $(sha256sum $KEYSTORE_FILE | cut -c1-16)"
           echo "Check: password lengths store=${#KEYSTORE_PASSWORD} key=${#KEY_PASSWORD} (expected 24), alias length=${#KEY_ALIAS} (expected 9)"
