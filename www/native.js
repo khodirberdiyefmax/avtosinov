@@ -5,10 +5,10 @@
   var AdMob = C.Plugins && C.Plugins.AdMob;
   if (!AdMob) return;
 
-  // !!! These are Google's official TEST ids. Replace REWARDED_ID with your own
-  // rewarded ad unit id from AdMob before publishing (and the APP id in AndroidManifest.xml).
-  var REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
-  var IS_TESTING = true;
+  // Real AdMob rewarded ad unit (Avtosinov Games). App id is in AndroidManifest.xml.
+  // Set IS_TESTING = true while developing to get Google test ads instead.
+  var REWARDED_ID = 'ca-app-pub-6343555570079897/3758170071';
+  var IS_TESTING = false;
 
   var ready = AdMob.initialize({ initializeForTesting: IS_TESTING }).catch(function () {});
   var busy = false;

@@ -8,10 +8,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true">
-        <!-- AdMob app id. This is Google's TEST id: replace with your own before publishing. -->
+        <!-- AdMob app id (Avtosinov Games, real). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"
+            android:value="ca-app-pub-6343555570079897~9533561733"
         />
 
         <activity
